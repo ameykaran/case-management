@@ -1,5 +1,5 @@
 {
-  "name": "case-management-xf1peia9l8c4qwqelqdy1",
+  "name": "uipath-dashboard",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,15 +7,17 @@
     "dev": "vite --host 0.0.0.0 --port ${PORT:-3000}",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port ${PORT:-4173}",
-    "lint": "eslint --cache -f json --quiet .",
-    "prepare": "bun .bootstrap.js || true"
+    "lint": "eslint --cache -f json --quiet ."
   },
   "dependencies": {
     "@uipath/uipath-typescript": "latest",
+    "date-fns": "^3.6.0",
+    "lucide-react": "^0.454.0",
     "path-browserify": "^1.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.30.0"
+    "react-router-dom": "^6.30.0",
+    "zustand": "^4.5.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",
