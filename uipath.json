@@ -1,0 +1,8 @@
+{
+  "clientId": "96afa0ca-0eca-491f-b9ac-a90bd2a045e0",
+  "scope": "Insights OR.Administration.Read OR.Assets.Read OR.Buckets OR.Execution OR.Folders OR.Jobs OR.Queues.Read OR.Tasks OR.Users Insights.RealTimeData PIMS Traces.Api DataFabric.Data.Read DataFabric.Data.Write DataFabric.Schema.Read ConversationalAgents",
+  "orgName": "maestrolab",
+  "tenantName": "Devcon",
+  "baseUrl": "https://staging.api.uipath.com",
+  "redirectUri": "http://localhost:3000"
+}
