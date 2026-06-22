@@ -22,6 +22,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Client ID, scopes, org, tenant and base URL are read from the `uipath:*`
+  // meta tags injected by the @uipath/coded-apps-dev plugin (dev) or the
+  // platform (deploy) — only the redirect URI is environment-specific.
   const [sdk] = useState<UiPath>(() => new UiPath({ redirectUri: buildRedirectUri() }));
   const didInit = useRef(false);
 

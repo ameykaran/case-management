@@ -1,116 +1,105 @@
+import { Routes, Route } from 'react-router-dom';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
+import { CasesProvider, useCases } from '@/hooks/useCases';
+import { Layout } from '@/components/Layout';
+import { Spinner, ErrorState } from '@/components/ui';
+import { getUiPathConnection } from '@/lib/uipath-meta';
+import { Dashboard } from '@/pages/Dashboard';
+import { CasesList } from '@/pages/CasesList';
+import { CaseDetail } from '@/pages/CaseDetail';
+import { ActionsPage } from '@/pages/ActionsPage';
+import { Analytics } from '@/pages/Analytics';
+import { Settings } from '@/pages/Settings';
 
-/**
- * Reference UiPath PKCE OAuth gate. Not rendered by App() while the scaffold
- * is showing the "Generating your app" placeholder. When the real app entry
- * point is written, wrap authenticated views in <AuthProvider> and gate UI
- * with a component like this. The PKCE flow itself lives in
- * src/hooks/useAuth.tsx — do not reimplement it.
- */
-function SignInGate() {
-  const { isAuthenticated, isLoading, login, error } = useAuth();
-
-  if (isLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-gray-600">Loading…</p>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4">
-        <h1 className="text-xl font-semibold">Sign in</h1>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+function LoginScreen() {
+  const { login, isLoading, error } = useAuth();
+  const { orgName, tenantName } = getUiPathConnection();
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-50 to-[#eef1f6] p-6">
+      <div className="w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-card">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#fa4616] text-lg font-bold text-white">
+          Ui
+        </div>
+        <h1 className="text-xl font-semibold text-ink">Case Management</h1>
+        <p className="mt-1.5 text-sm text-ink-soft">
+          Live case workspace powered by the UiPath Maestro Cases API.
+        </p>
         <button
-          type="button"
           onClick={login}
-          className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+          disabled={isLoading}
+          className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
         >
+          {isLoading && <Spinner className="text-white" />}
           Sign in with UiPath
         </button>
+        {error && <p className="mt-3 text-xs text-rose-600">{error}</p>}
+        <p className="mt-5 text-[11px] text-ink-faint">
+          {orgName} / {tenantName}
+        </p>
       </div>
-    );
-  }
-
-  return (
-    <main className="min-h-screen p-8">
-      <h1 className="text-2xl font-semibold">UiPath Coded Web App</h1>
-      <p className="mt-2 text-sm text-gray-600">
-        Replace this placeholder with your application UI.
-      </p>
-    </main>
+    </div>
   );
 }
 
-// Reference wiring: when replacing App() with the real entry point, the
-// typical pattern is:
-//
-//   export function App() {
-//     return (
-//       <AuthProvider>
-//         <SignInGate />
-//       </AuthProvider>
-//     );
-//   }
-//
-// The AuthProvider import above is retained so this reference compiles
-// against the scaffold even before App() is rewritten.
-void AuthProvider;
-void SignInGate;
+/** Renders the app only once the scoped case (VITE_UIPATH_PROCESS_KEY) is resolved. */
+function ScopedApp() {
+  const { loading, error } = useCases();
 
-export function App() {
-  return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-slate-50 via-orange-50 to-slate-50">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,140,66,0.18),transparent_60%)]"
-      />
-
-      <div className="relative z-10 flex flex-col items-center gap-8 px-6 text-center">
-        <div className="relative flex h-24 w-24 items-center justify-center">
-          <div className="absolute inset-0 animate-ping rounded-full bg-orange-300/40" />
-          <div className="absolute inset-2 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 shadow-lg shadow-orange-500/30" />
-          <svg
-            className="relative h-10 w-10 animate-spin text-white"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle
-              cx="12"
-              cy="12"
-              r="9"
-              stroke="currentColor"
-              strokeOpacity="0.25"
-              strokeWidth="3"
-            />
-            <path
-              d="M21 12a9 9 0 0 0-9-9"
-              stroke="currentColor"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
-            Generating your app
-          </h1>
-          <p className="max-w-md text-base text-slate-600">
-            Nucleus is still building this. What you see now is the scaffold —
-            this screen will update automatically as your real app comes online.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2" aria-label="Working">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-orange-500 [animation-delay:0ms]" />
-          <span className="h-2 w-2 animate-pulse rounded-full bg-orange-500 [animation-delay:150ms]" />
-          <span className="h-2 w-2 animate-pulse rounded-full bg-orange-500 [animation-delay:300ms]" />
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-brand-500">
+        <Spinner className="h-7 w-7" />
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-6">
+        <div className="w-full max-w-md">
+          <ErrorState message={error} />
         </div>
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <Layout>
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/cases" element={<CasesList />} />
+        <Route path="/cases/:folderKey/:instanceId" element={<CaseDetail />} />
+        <Route path="/actions" element={<ActionsPage />} />
+        <Route path="/analytics" element={<Analytics />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="*" element={<Dashboard />} />
+      </Routes>
+    </Layout>
+  );
+}
+
+function AppContent() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-brand-500">
+        <Spinner className="h-7 w-7" />
+      </div>
+    );
+  }
+  if (!isAuthenticated) return <LoginScreen />;
+
+  return (
+    <CasesProvider>
+      <ScopedApp />
+    </CasesProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
